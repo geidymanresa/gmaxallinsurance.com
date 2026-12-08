@@ -180,8 +180,8 @@
             <option value="workers_comp">Worker Compensation (compensación para trabajadores)</option>
           </optgroup>
           <optgroup label="Salud y seguros suplementarios">
-            <option value="salud_aca">Seguro médico ACA (Obamacare)</option>
-            <option value="salud_privado">Seguro médico privado</option>
+            <option value="salud_aca">Seguro médico — Obamacare / ACA (Salud del Mercado)</option>
+            <option value="salud_privado">Seguro médico — Plan privado</option>
             <option value="medicare">Medicare</option>
             <option value="dental">Seguro dental</option>
             <option value="indemnizacion">Indemnización hospitalaria</option>
@@ -192,6 +192,7 @@
             <option value="vida_termino">Vida a término</option>
             <option value="vida_entera">Vida entera</option>
             <option value="vida_iul">IUL (Index Universal Life)</option>
+            <option value="vida_gastos_finales">Vida — Gastos finales (Final expense)</option>
             <option value="anualidad_indexada">Anualidad indexada</option>
           </optgroup>
           <option value="otro">Otro</option>
@@ -644,12 +645,36 @@
 
       <!-- SEGURO MÉDICO -->
       <div id="detalles-medico" style="display:none;">
+        <div id="m-dental" style="display:none;">
+          <p class="step-sub" style="margin:0 0 12px;">Con esta información armamos la propuesta del seguro dental y te llamamos con las opciones.</p>
+          <div class="form-row" id="fld-d-plan">
+            <label>¿Qué tipo de plan dental?</label>
+            <div class="radio-group">
+              <label class="radio-pill"><input type="radio" name="d-plan" value="individual" onchange="onDentalPlanChange()"> Individual (solo una persona)</label>
+              <label class="radio-pill"><input type="radio" name="d-plan" value="familiar" onchange="onDentalPlanChange()"> Familiar (más de una persona)</label>
+            </div>
+            <div class="error-text">Selecciona una opción.</div>
+          </div>
+          <div class="form-row" id="fld-d-genero">
+            <label>Género de la persona que solicita</label>
+            <select id="d-genero"><option value="">Selecciona</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="otro">Otro</option></select>
+            <div class="error-text">Selecciona una opción.</div>
+          </div>
+          <div id="d-personasWrap" style="display:none;">
+            <div class="form-row" id="fld-d-personas">
+              <label>Aparte de quien solicita, ¿cuántas personas más van en el plan?</label>
+              <input type="number" min="1" max="20" id="d-personas" oninput="renderDentalPersonas()" placeholder="Ej. 3 (si en total son 4 personas)">
+              <div class="error-text">Escribe cuántas personas más (mínimo 1).</div>
+            </div>
+            <div id="d-personasRows"></div>
+          </div>
+        </div>
         <div style="background:#eef4ff; border:1.5px solid #c9d9f5; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
           <p style="margin:0 0 6px; font-weight:700; color:var(--navy); font-size:14.5px;">¿Quieres revisar tu elegibilidad por tu cuenta?</p>
           <p style="margin:0 0 12px; font-size:13px; color:var(--slate-light); line-height:1.5;">Es opcional. Si prefieres, puedes revisar tu elegibilidad en el Mercado de Seguros (HealthSherpa). Si se te complica, no te preocupes: llena la información aquí abajo y nosotros la revisamos por ti.</p>
           <a id="healthSherpaBtn" href="https://www.healthsherpa.com/?_agent_id=geidy-manresa-molerio" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:var(--navy); color:#fff; text-decoration:none; font-weight:700; font-size:13.5px; padding:11px 16px; border-radius:10px;">Revisar mi elegibilidad en el Mercado de Seguros ↗</a>
         </div>
-        <div class="form-row-2">
+        <div class="form-row-2" id="m-nacCivilRow">
           <div class="form-row" id="fld-m-nacimiento">
             <label>Fecha de nacimiento</label>
             <div style="display:flex; gap:8px;">
@@ -679,7 +704,7 @@
           </div>
           <div class="error-text">Selecciona una opción.</div>
         </div>
-        <div class="form-row-2">
+        <div class="form-row-2" id="m-ingresosRow">
           <div class="form-row" id="fld-m-ingresos">
             <label>Ingresos aproximados mensuales del hogar ($)
               <button type="button" class="info-btn" onclick="toggleInfo('info-m-ingresos')">?</button>
@@ -758,6 +783,9 @@
             </div>
             <div>
               <label class="radio-pill"><input type="radio" name="v-tipo" value="entera" onchange="onVidaTipoChange()"> Seguro de vida entera</label>
+            </div>
+            <div>
+              <label class="radio-pill"><input type="radio" name="v-tipo" value="gastos" onchange="onVidaTipoChange()"> Gastos finales (Final expense)</label>
             </div>
             <div>
               <label class="radio-pill"><input type="radio" name="v-tipo" value="anualidad" onchange="onVidaTipoChange()"> Anualidad indexada</label>
@@ -1055,7 +1083,7 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
   const HOME_PRODUCTS = ['home'];
   const EO_PRODUCTS = ['errores_omisiones'];
   const MEDICO_PRODUCTS = ['medico', 'salud_aca', 'salud_privado', 'medicare', 'dental', 'indemnizacion', 'accidente', 'corazon'];
-  const VIDA_PRODUCTS = ['vida', 'vida_termino', 'vida_entera', 'vida_iul', 'anualidad_indexada'];
+  const VIDA_PRODUCTS = ['vida', 'vida_termino', 'vida_entera', 'vida_iul', 'vida_gastos_finales', 'anualidad_indexada'];
   const WC_PRODUCTS = ['workers_comp'];
   // A la función del servidor se le manda un producto que ya conoce; el detalle va en las notas.
   // El servidor solo conoce 'medico' y 'vida' para estos grupos; el producto exacto viaja en las notas («Seguro solicitado: …»).
@@ -1071,7 +1099,7 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
     errores_omisiones: 'Errores y Omisiones (E&O)', comercial_negocios: 'Seguro comercial para negocios', workers_comp: 'Worker Compensation', otro: 'Otro',
     salud_aca: 'Seguro médico ACA (Obamacare)', salud_privado: 'Seguro médico privado', medicare: 'Medicare', dental: 'Seguro dental',
     indemnizacion: 'Indemnización hospitalaria', accidente: 'Seguro de accidente', corazon: 'Seguro de ataque al corazón (Heart attack)',
-    vida_termino: 'Vida a término', vida_entera: 'Vida entera', vida_iul: 'IUL (Index Universal Life)', anualidad_indexada: 'Anualidad indexada'
+    vida_termino: 'Vida a término', vida_entera: 'Vida entera', vida_iul: 'IUL (Index Universal Life)', vida_gastos_finales: 'Vida — Gastos finales (Final expense)', anualidad_indexada: 'Anualidad indexada'
   };
   const COVERAGE_LABELS = { liability: 'Liability', full: 'Full Coverage', otra: 'Otra' };
   const ID_TYPE_LABELS = { licencia: 'Licencia de conducir', matricula: 'Matrícula', pasaporte: 'Pasaporte' };
@@ -1168,12 +1196,59 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
     ['renters','home','eo','medico','vida'].forEach(f => {
       document.getElementById('detalles-' + f).style.display = (flowType === f) ? 'block' : 'none';
     });
-    if(flowType === 'medico') prepareHealthSherpaButton();
+    if(flowType === 'medico'){ applyMedicoProducto(); prepareHealthSherpaButton(); }
     if(flowType === 'vida') applyVidaProducto();
   }
+  // Seguro dental: plan individual o familiar + los datos de cada persona. No pide ingresos, ID fiscal ni estado civil (eso es de salud del Mercado).
+  function isDental(){ return document.getElementById('p1-producto').value === 'dental'; }
+  function applyMedicoProducto(){
+    const d = isDental();
+    const show = (id, v) => { const el = document.getElementById(id); if(el) el.style.display = v ? '' : 'none'; };
+    show('m-dental', d); show('fld-m-civil', !d); show('fld-m-idfiscal', !d); show('m-ingresosRow', !d);
+    if(d){ show('m-familiaMiembrosWrap', false); const hs = document.querySelector('#detalles-medico > div[style*="eef4ff"]'); if(hs) hs.style.display = 'none'; onDentalPlanChange(); }
+    else { const hs = document.querySelector('#detalles-medico > div[style*="eef4ff"]'); if(hs) hs.style.display = ''; renderFamiliaMiembrosRows(); }
+  }
+  function onDentalPlanChange(){
+    const fam = document.querySelector('input[name="d-plan"]:checked')?.value === 'familiar';
+    document.getElementById('d-personasWrap').style.display = fam ? 'block' : 'none';
+    if(fam) renderDentalPersonas(); else document.getElementById('d-personasRows').innerHTML = '';
+  }
+  function renderDentalPersonas(){
+    const n = Math.max(0, Math.min(parseInt(document.getElementById('d-personas').value, 10) || 0, 20));
+    const rowsEl = document.getElementById('d-personasRows'); const keep = {};
+    rowsEl.querySelectorAll('[id^="d-p-"]').forEach(el => { keep[el.id] = el.value; });
+    let html = '';
+    for(let i = 1; i <= n; i++){
+      const v = k => String(keep['d-p-' + k + '-' + i] || '').replace(/"/g, '&quot;');
+      const sel = (k, opts) => opts.map(([val, lab]) => `<option value="${val}" ${keep['d-p-' + k + '-' + i] === val ? 'selected' : ''}>${lab}</option>`).join('');
+      html += `
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--line);">
+          <p class="step-sub" style="margin:0 0 6px; font-weight:700;">Persona ${i + 1}</p>
+          <div class="form-row-2">
+            <div class="form-row" id="fld-d-p-nombre-${i}"><label>Nombre</label><input type="text" id="d-p-nombre-${i}" maxlength="60" value="${v('nombre')}" autocomplete="off"><div class="error-text">Escribe el nombre.</div></div>
+            <div class="form-row" id="fld-d-p-apellido-${i}"><label>Apellido</label><input type="text" id="d-p-apellido-${i}" maxlength="60" value="${v('apellido')}" autocomplete="off"><div class="error-text">Escribe el apellido.</div></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-row" id="fld-d-p-nacimiento-${i}">
+              <label>Fecha de nacimiento</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="d-p-nacimiento-${i}" placeholder="MM/DD/AAAA" maxlength="10" inputmode="numeric" oninput="maskDate(this)" value="${v('nacimiento')}" style="flex:1;">
+                <input type="date" id="d-p-nacimiento-${i}-picker" onchange="onDatePickerChange(this)" style="width:0; height:0; padding:0; margin:0; border:none; opacity:0;">
+                <button type="button" class="btn-secondary" style="padding:0 16px; font-size:18px;" onclick="const p=this.previousElementSibling; p.showPicker ? p.showPicker() : p.click();" title="Elegir del calendario">📅</button>
+              </div>
+              <div class="error-text">Escribe una fecha válida (MM/DD/AAAA).</div>
+            </div>
+            <div class="form-row" id="fld-d-p-genero-${i}"><label>Género</label><select id="d-p-genero-${i}"><option value="">Selecciona</option>${sel('genero', [['F', 'Femenino'], ['M', 'Masculino'], ['otro', 'Otro']])}</select><div class="error-text">Selecciona una opción.</div></div>
+          </div>
+          <div class="form-row" id="fld-d-p-relacion-${i}"><label>Relación con quien solicita</label><select id="d-p-relacion-${i}"><option value="">Selecciona</option>${sel('relacion', FAMILIA_RELACION_OPTIONS.map(o => [o, o]))}</select><div class="error-text">Selecciona una opción.</div></div>
+        </div>`;
+    }
+    rowsEl.innerHTML = html;
+  }
+  const GENERO_LABELS = { F: 'Femenino', M: 'Masculino', otro: 'Otro' };
   // El tipo de vida ya lo eligió el cliente al principio: se marca solo y no se vuelve a preguntar.
   function applyVidaProducto(){
-    const map = { vida_termino: 'termino', vida_entera: 'entera', vida_iul: 'iul', anualidad_indexada: 'anualidad' };
+    const map = { vida_termino: 'termino', vida_entera: 'entera', vida_iul: 'iul', vida_gastos_finales: 'gastos', anualidad_indexada: 'anualidad' };
     const t = map[document.getElementById('p1-producto').value];
     const fld = document.getElementById('fld-v-tipo');
     if(t){
@@ -2233,6 +2308,22 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
         markFieldError('fld-eo-payroll', payroll === ''); if(payroll === '') ok = false;
       }
 
+    } else if(flowType === 'medico' && isDental()){
+      const nacimiento = document.getElementById('m-nacimiento').value.trim();
+      const plan = document.querySelector('input[name="d-plan"]:checked')?.value;
+      markFieldError('fld-m-nacimiento', !isValidDateString(nacimiento)); if(!isValidDateString(nacimiento)) ok = false;
+      markFieldError('fld-d-plan', !plan); if(!plan) ok = false;
+      const gen = document.getElementById('d-genero').value;
+      markFieldError('fld-d-genero', !gen); if(!gen) ok = false;
+      if(plan === 'familiar'){
+        const cnt = parseInt(document.getElementById('d-personas').value, 10) || 0;
+        markFieldError('fld-d-personas', cnt < 1 || cnt > 20); if(cnt < 1 || cnt > 20) ok = false;
+        for(let i = 1; i <= Math.min(cnt, 20); i++){
+          const f = k => (document.getElementById('d-p-' + k + '-' + i)?.value || '').trim();
+          [['nombre', !f('nombre')], ['apellido', !f('apellido')], ['nacimiento', !isValidDateString(f('nacimiento'))], ['genero', !f('genero')], ['relacion', !f('relacion')]].forEach(([k, bad]) => { markFieldError('fld-d-p-' + k + '-' + i, bad); if(bad) ok = false; });
+        }
+      }
+
     } else if(flowType === 'medico'){
       const nacimiento = document.getElementById('m-nacimiento').value.trim();
       const civil = document.getElementById('m-civil').value;
@@ -2363,6 +2454,23 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
         };
       }
     }
+    if(flowType === 'medico' && isDental()){
+      const plan = document.querySelector('input[name="d-plan"]:checked')?.value;
+      const cnt = plan === 'familiar' ? Math.min(parseInt(document.getElementById('d-personas').value, 10) || 0, 20) : 0;
+      const lineas = [];
+      for(let i = 1; i <= cnt; i++){
+        const f = k => (document.getElementById('d-p-' + k + '-' + i)?.value || '').trim();
+        lineas.push(`Persona ${i + 1} (${f('relacion') || 'sin especificar'}) — ${f('nombre')} ${f('apellido')} — nace ${toISODate(f('nacimiento')) || f('nacimiento')} — ${GENERO_LABELS[f('genero')] || 'género sin especificar'}`);
+      }
+      return {
+        nombre_completo: [document.getElementById('p1-nombre').value.trim(), document.getElementById('p1-nombre2').value.trim(), document.getElementById('p1-apellido').value.trim()].filter(Boolean).join(' '),
+        fecha_nacimiento: toISODate(document.getElementById('m-nacimiento').value.trim()),
+        genero: GENERO_LABELS[document.getElementById('d-genero').value] || '',
+        tipo_plan_dental: plan === 'familiar' ? 'Familiar' : (plan === 'individual' ? 'Individual' : ''),
+        personas_adicionales_plan: plan === 'familiar' ? String(cnt) : '',
+        detalle_personas_plan: lineas.join('; ')
+      };
+    }
     if(flowType === 'medico'){
       const idfiscal = document.querySelector('input[name="m-idfiscal"]:checked')?.value;
       const miembrosVal = document.getElementById('m-miembros').value;
@@ -2385,7 +2493,7 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
     }
     if(flowType === 'vida'){
       const ESTATUS_LABELS = { pasaporte: 'Pasaporte', permiso_trabajo: 'Permiso de trabajo', residencia: 'Residencia', ciudadano: 'Ciudadano americano' };
-      const TIPO_VIDA_LABELS = { termino: 'Seguro a término', iul: 'IUL (Index Universal Life)', entera: 'Seguro de vida entera', anualidad: 'Anualidad indexada' };
+      const TIPO_VIDA_LABELS = { termino: 'Seguro a término', iul: 'IUL (Index Universal Life)', entera: 'Seguro de vida entera', gastos: 'Gastos finales (Final expense)', anualidad: 'Anualidad indexada' };
       const ssnitin = document.querySelector('input[name="v-ssnitin"]:checked')?.value;
       const estatus = document.querySelector('input[name="v-estatus"]:checked')?.value;
       const tipo = document.querySelector('input[name="v-tipo"]:checked')?.value;
@@ -2428,6 +2536,8 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
     nombre_completo: 'Nombre completo', estado_civil: 'Estado civil', tipo_id_fiscal: 'Identificación fiscal',
     ingresos_mensuales_hogar: 'Ingresos mensuales del hogar', miembros_hogar: 'Personas adicionales en el núcleo familiar (aparte de él/ella)',
     detalle_miembros_familia: 'Detalle de las personas adicionales del núcleo familiar',
+    genero: 'Género', tipo_plan_dental: 'Tipo de plan dental', personas_adicionales_plan: 'Personas adicionales en el plan (aparte de quien solicita)',
+    detalle_personas_plan: 'Detalle de las personas del plan',
     // Vida
     ssn_itin: 'SSN / ITIN', estatus_legal: 'Estatus legal', monto_cobertura: 'Monto de cobertura deseado',
     tipo_seguro: 'Tipo de seguro', termino_anios: 'Años del término', presupuesto_mensual: 'Presupuesto mensual'
@@ -2447,6 +2557,7 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
         let val = d[k];
         if(MONEY_KEYS.includes(k)) val = '$' + val;
         if(PERCENT_KEYS.includes(k)) val = val + '%';
+        val = String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;');
         return `<div style="margin-top:4px;"><strong>${DETALLES_LABELS[k] || k}:</strong> ${val}</div>`;
       });
     return rows.join('');
@@ -2708,6 +2819,133 @@ const VEH_DATA = {"cars":{"ACURA":[["CL","1990-1999,2001-2003"],["Integra","1990
     </div>
   </div>
 </div>
+<script>
+// ===== ADDR-STATES: lista de estados de EE. UU. (pestañita) para los campos «Estado» =====
+const GMAX_STATE_NAMES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawái","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Luisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Misisipi","Misuri","Montana","Nebraska","Nevada","New Hampshire","Nueva Jersey","Nuevo México","Nueva York","Carolina del Norte","Dakota del Norte","Ohio","Oklahoma","Oregón","Pensilvania","Rhode Island","Carolina del Sur","Dakota del Sur","Tennessee","Texas","Utah","Vermont","Virginia","Washington","Virginia Occidental","Wisconsin","Wyoming","Distrito de Columbia"];
+const GMAX_STATE_CODES = ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","DC"];
+// Acepta «TX», «tx», «Texas», «Nueva York», «New York»… y devuelve { code, name } o null.
+function gmaxStateFind(v){
+  const n = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const t = n(v); if(!t) return null;
+  const extra = { newyork: 'NY', newjersey: 'NJ', newmexico: 'NM', northcarolina: 'NC', southcarolina: 'SC', northdakota: 'ND', southdakota: 'SD', westvirginia: 'WV', hawaii: 'HI', louisiana: 'LA', mississippi: 'MS', missouri: 'MO', pennsylvania: 'PA', districtofcolumbia: 'DC', washingtondc: 'DC' };
+  let i = GMAX_STATE_CODES.findIndex(c => n(c) === t);
+  if(i < 0) i = GMAX_STATE_NAMES.findIndex(s => n(s) === t);
+  if(i < 0 && extra[t]) i = GMAX_STATE_CODES.indexOf(extra[t]);
+  return i < 0 ? null : { code: GMAX_STATE_CODES[i], name: GMAX_STATE_NAMES[i] };
+}
+// Cambia el cuadro de texto «Estado» por una lista desplegable con los 50 estados + DC.
+// mode 'code' guarda «TX»; mode 'name' guarda «Texas». Cualquier valor que se le ponga por código (.value = 'Texas' o 'tx') se acomoda solo.
+function gmaxStateSelect(id, mode){
+  const old = document.getElementById(id); if(!old || old.tagName === 'SELECT') return old;
+  const byName = mode === 'name';
+  const sel = document.createElement('select'); sel.id = old.id; sel.className = old.className; if(old.getAttribute('style')) sel.setAttribute('style', old.getAttribute('style'));
+  if(old.required) sel.required = true;
+  const items = GMAX_STATE_NAMES.map((n, i) => ({ code: GMAX_STATE_CODES[i], name: n })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  sel.innerHTML = '<option value="">Elige el estado</option>' + items.map(s => '<option value="' + (byName ? s.name : s.code) + '">' + s.name + (byName ? '' : ' (' + s.code + ')') + '</option>').join('');
+  const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value') || Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'value');
+  Object.defineProperty(sel, 'value', {
+    configurable: true,
+    get(){ return proto.get.call(this); },
+    set(v){
+      const f = gmaxStateFind(v); const want = f ? (byName ? f.name : f.code) : String(v == null ? '' : v).trim();
+      if(want && ![...this.options].some(o => o.value === want)){ const o = document.createElement('option'); o.value = want; o.textContent = want; this.appendChild(o); }   // un valor viejo raro no se pierde
+      proto.set.call(this, want);
+    }
+  });
+  const cur = old.value; old.replaceWith(sel); if(cur) sel.value = cur; else if(old.defaultValue) sel.value = old.defaultValue;
+  return sel;
+}
+// ===== FIN ADDR-STATES =====
+
+// ===== ADDR-PLACES: autocompletado de direcciones (Google Places, igual que en el CRM) para los formularios de cotizar =====
+// Al escribir la calle salen sugerencias de EE. UU.; al elegir una se llenan calle, ciudad, estado y código postal. Si no sale, se escribe a mano.
+const GMAX_PLACES_KEY = "AIzaSyDVEeKqMk6rIwmjTqx-OqcMRd8ST_F5bZA";
+(g => {
+  var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window;
+  b = b[c] || (b[c] = {});
+  var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+    u = () => h || (h = new Promise(async (f, n) => {
+      await (a = m.createElement("script"));
+      e.set("libraries", [...r] + "");
+      for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+      e.set("callback", c + ".maps." + q);
+      a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+      d[q] = f;
+      a.onerror = () => h = n(Error(p + " could not load."));
+      m.head.append(a);
+    }));
+  d[l] ? 0 : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n));
+})({ key: GMAX_PLACES_KEY, v: "weekly" });
+let gmaxPlacesPromise = null;
+function gmaxPlacesLib(){
+  if(!window.google || !google.maps || !google.maps.importLibrary) return null;
+  if(!gmaxPlacesPromise) gmaxPlacesPromise = google.maps.importLibrary('places').catch(() => null);
+  return gmaxPlacesPromise;
+}
+function gmaxAddrCss(){
+  if(document.getElementById('gmax-addr-css')) return;
+  const st = document.createElement('style'); st.id = 'gmax-addr-css';
+  st.textContent = '.addr-suggest-list{display:none;position:absolute;z-index:60;top:100%;left:0;right:0;margin-top:4px;background:#fff;border:1px solid #D9DEE8;border-radius:10px;box-shadow:0 10px 28px rgba(13,20,36,.16);max-height:230px;overflow-y:auto}'
+    + '.addr-suggest-item{padding:11px 14px;cursor:pointer;font-size:14px;color:#334;border-bottom:1px solid #E6E9F0}.addr-suggest-item:last-child{border-bottom:none}.addr-suggest-item:hover,.addr-suggest-item.on{background:#F3F5FA}';
+  document.head.appendChild(st);
+}
+// parts: { cityId, stateId, zipId }
+function gmaxAddrAttach(inputId, parts){
+  const input = document.getElementById(inputId);
+  if(!input || input.dataset.addrReady) return;
+  input.dataset.addrReady = '1'; input.autocomplete = 'off'; gmaxAddrCss();
+  const wrap = document.createElement('div'); wrap.style.position = 'relative';
+  input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+  const list = document.createElement('div'); list.className = 'addr-suggest-list'; wrap.appendChild(list);
+  let token = null, timer = null, reqId = 0;
+  const hide = () => { list.style.display = 'none'; list.innerHTML = ''; };
+  async function suggest(q){
+    const p = gmaxPlacesLib(); const lib = p && await p; if(!lib) return;
+    const my = ++reqId; if(!token) token = new lib.AutocompleteSessionToken();
+    let sg = [];
+    try{ const res = await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input: q, includedRegionCodes: ['us'], sessionToken: token }); sg = res.suggestions || []; }catch(e){ return; }
+    if(my !== reqId) return;
+    const preds = sg.map(s => s.placePrediction).filter(Boolean);
+    if(!preds.length){ hide(); return; }
+    list.innerHTML = '';
+    preds.forEach(pred => {
+      const it = document.createElement('div'); it.className = 'addr-suggest-item'; it.textContent = pred.text ? pred.text.text : '';
+      it.onmousedown = async ev => {
+        ev.preventDefault();
+        try{ const place = pred.toPlace(); await place.fetchFields({ fields: ['addressComponents', 'formattedAddress'] }); apply(place); }catch(e){}
+        token = null; hide();
+      };
+      list.appendChild(it);
+    });
+    list.style.display = 'block';
+  }
+  input.addEventListener('input', () => { clearTimeout(timer); const q = input.value.trim(); if(q.length < 4){ hide(); return; } timer = setTimeout(() => suggest(q), 250); });
+  input.addEventListener('blur', () => setTimeout(hide, 150));
+  input.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+  function apply(place){
+    const comps = place.addressComponents || [];
+    const get = t => { const c = comps.find(c => c.types.includes(t)); return c ? c.longText : ''; };
+    const short = t => { const c = comps.find(c => c.types.includes(t)); return c ? c.shortText : ''; };
+    const calle = [get('street_number'), get('route')].filter(Boolean).join(' ');
+    input.value = calle || place.formattedAddress || input.value;
+    const fire = el => { try{ el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }catch(e){} };
+    if(parts && parts.cityId){ const el = document.getElementById(parts.cityId); if(el){ el.value = get('locality') || get('sublocality') || get('postal_town') || ''; fire(el); } }
+    if(parts && parts.stateId){ const el = document.getElementById(parts.stateId); if(el){ el.value = short('administrative_area_level_1') || ''; fire(el); } }
+    if(parts && parts.zipId){ const el = document.getElementById(parts.zipId); if(el){ el.value = get('postal_code') || ''; fire(el); } }
+    fire(input);
+  }
+}
+// ===== FIN ADDR-PLACES =====
+
+// Direcciones: lista de estados + sugerencias al escribir la calle (cada formulario con su ciudad/estado/código postal)
+(function(){
+  function go(){
+    ['p1-estado', 'r-estado', 'h-estado', 'wc-estado'].forEach(id => { try{ gmaxStateSelect(id, 'name'); }catch(e){} });
+    [['p1-direccion', 'p1'], ['r-direccion', 'r'], ['h-direccion', 'h'], ['wc-direccion', 'wc']].forEach(([id, pre]) => { try{ gmaxAddrAttach(id, { cityId: pre + '-ciudad', stateId: pre + '-estado', zipId: pre + '-zip' }); }catch(e){} });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
 <script>
   (function(){
     try{
