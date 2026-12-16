@@ -469,6 +469,16 @@
   .au-video iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
   .au-more{padding:10px 0 70px; text-align:center; font-size:17px; color:var(--slate);}
   .au-more a{color:#128C4A; font-weight:700; text-decoration:underline;}
+  .rv-car{position:relative;}
+  .rv-car .rv-list{display:flex !important; overflow-x:auto; scroll-snap-type:x mandatory; gap:18px; padding:4px 2px 14px; margin:0; scrollbar-width:none; grid-template-columns:none;}
+  .rv-car .rv-list::-webkit-scrollbar{display:none;}
+  .rv-car .rv-card{flex:0 0 calc((100% - 36px) / 3); scroll-snap-align:start; min-width:0;}
+  .rv-nav{position:absolute; top:42%; z-index:2; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--navy); font-size:28px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 22px rgba(11,45,110,.14);}
+  .rv-nav.prev{left:-22px;} .rv-nav.next{right:-22px;} .rv-nav:hover{background:var(--canvas);} .rv-car.fits .rv-nav{display:none;}
+  .rv-avimg{object-fit:cover; background:var(--canvas);}
+  a.rv-name{color:var(--navy); text-decoration:none;} a.rv-name:hover{text-decoration:underline;} a.rv-src{color:var(--slate-light); text-decoration:none;} a.rv-src:hover{text-decoration:underline;}
+  @media (max-width:1000px){ .rv-car .rv-card{flex-basis:calc((100% - 18px) / 2);} .rv-nav.prev{left:-8px;} .rv-nav.next{right:-8px;} }
+  @media (max-width:640px){ .rv-car .rv-card{flex-basis:86%;} .rv-nav{display:none;} }
   .wa-float{position:fixed; right:18px; bottom:18px; z-index:900; width:58px; height:58px; border-radius:50%; background:#25D366; color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 28px rgba(0,0,0,.25); transition:transform .15s;}
   .wa-float:hover{transform:scale(1.06);}
   .wa-float svg{width:31px; height:31px;}
@@ -1266,39 +1276,72 @@
   function rvMapSrc(u){ u = String(u || '').trim(); return /^https:\/\/(?:www\.)?google\.com\/maps\/embed\?pb=[\w!.%*:-]+$/i.test(u) || /^https:\/\/(?:www\.|maps\.)?google\.com\/maps\?[^"'<>\s]*output=embed[^"'<>\s]*$/i.test(u) ? u : ''; }
   function rvStars(n){ var w = rvEl('span', 'rv-stars'); w.setAttribute('role', 'img'); w.setAttribute('aria-label', n.toFixed(1).replace(/\.0$/, '') + ' de 5 estrellas'); w.appendChild(document.createTextNode('★★★★★')); var f = rvEl('span', '', '★★★★★'); f.style.width = Math.max(0, Math.min(100, n / 5 * 100)) + '%'; w.appendChild(f); return w; }
   function rvBtn(href, cls, icon, label){ var a = rvEl('a', 'rv-btn ' + cls); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = icon; a.appendChild(document.createTextNode(label)); return a; }
+  var RV_GKEY = 'AIzaSyDVEeKqMk6rIwmjTqx-OqcMRd8ST_F5bZA';
+  var RV_LAST = {}, RVG_DATA = null, RVG_BUSY = '', RV_TIMER = null;
+  function rvCard(x){
+    var c = rvEl('article', 'rv-card'), who = rvEl('div', 'rv-who'), name = String(x.name || '').slice(0, 60) || 'Cliente';
+    if(x.photo && /^https:\/\//.test(x.photo)){ var im = document.createElement('img'); im.className = 'rv-av rv-avimg'; im.src = x.photo; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = function(){ var d = rvEl('div', 'rv-av', name.trim().charAt(0).toUpperCase()); if(im.parentNode) im.parentNode.replaceChild(d, im); }; who.appendChild(im); }
+    else who.appendChild(rvEl('div', 'rv-av', name.trim().charAt(0).toUpperCase()));
+    var nm = rvEl('div'), n1;
+    if(x.link && /^https:\/\//.test(x.link)){ n1 = rvEl('a', 'rv-name', name); n1.href = x.link; n1.target = '_blank'; n1.rel = 'noopener nofollow'; } else n1 = rvEl('div', 'rv-name', name);
+    n1.setAttribute('data-i18n-skip', ''); nm.appendChild(n1); if(x.when){ var w = rvEl('div', 'rv-date', x.when); w.setAttribute('data-i18n-skip', ''); nm.appendChild(w); }
+    who.appendChild(nm); c.appendChild(who);
+    c.appendChild(rvStars(Math.max(1, Math.min(5, parseInt(x.stars, 10) || 5))));
+    var txt = String(x.text || '').slice(0, 1500);
+    if(txt){ var t = rvEl('p', 'rv-text', txt); t.setAttribute('data-i18n-skip', ''); c.appendChild(t);
+      if(txt.length > 230){ var mb = rvEl('button', 'rv-more', 'Leer más'); mb.type = 'button'; mb.onclick = function(){ var o = t.classList.toggle('open'); mb.textContent = o ? 'Leer menos' : 'Leer más'; }; c.appendChild(mb); } }
+    var src = x.url && /^https:\/\//.test(x.url) ? rvEl('a', 'rv-src') : rvEl('div', 'rv-src'); if(src.tagName === 'A'){ src.href = x.url; src.target = '_blank'; src.rel = 'noopener nofollow'; }
+    src.innerHTML = RV_G; src.appendChild(document.createTextNode('Publicada en Google')); c.appendChild(src);
+    return c;
+  }
+  function rvCarousel(cards){
+    var wrap = rvEl('div', 'rv-car'), track = rvEl('div', 'rv-list'); track.setAttribute('tabindex', '0'); track.setAttribute('aria-label', 'Reseñas de clientes'); cards.forEach(function(c){ track.appendChild(c); }); wrap.appendChild(track);
+    if(RV_TIMER){ clearInterval(RV_TIMER); RV_TIMER = null; }
+    if(cards.length < 2) return wrap;
+    var step = function(d){ var card = track.querySelector('.rv-card'); var w = card ? card.getBoundingClientRect().width + 18 : track.clientWidth; var end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 6;
+      if(d > 0 && end) track.scrollTo({ left: 0, behavior: 'smooth' }); else if(d < 0 && track.scrollLeft < 6) track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' }); else track.scrollBy({ left: d * w, behavior: 'smooth' }); };
+    var pv = rvEl('button', 'rv-nav prev', '‹'), nx = rvEl('button', 'rv-nav next', '›'); pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'Reseña anterior'); nx.setAttribute('aria-label', 'Reseña siguiente');
+    pv.onclick = function(){ paused = Date.now() + 12000; step(-1); }; nx.onclick = function(){ paused = Date.now() + 12000; step(1); }; wrap.appendChild(pv); wrap.appendChild(nx);
+    var paused = 0, hover = false;
+    wrap.addEventListener('mouseenter', function(){ hover = true; }); wrap.addEventListener('mouseleave', function(){ hover = false; });
+    ['touchstart', 'pointerdown', 'focusin', 'wheel'].forEach(function(ev){ wrap.addEventListener(ev, function(){ paused = Date.now() + 12000; }, { passive: true }); });
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){ var fits = track.scrollWidth <= track.clientWidth + 6; wrap.classList.toggle('fits', fits); if(!fits && !calm && !(/[?&]gmax_edit=1\b/.test(location.search))) RV_TIMER = setInterval(function(){ if(hover || Date.now() < paused || document.hidden || !document.body.contains(track)) return; var r = track.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) return; step(1); }, 6000); }, 60);
+    return wrap;
+  }
+  function rvGoogleLoad(id){
+    if(!id || RVG_BUSY === id) return; RVG_BUSY = id; var lang = document.documentElement.lang === 'en' ? 'en' : 'es', ck = 'gmax_rvg_' + lang + '_' + id;
+    try{ var c = JSON.parse(sessionStorage.getItem(ck) || 'null'); if(c && Date.now() - c.at < 30 * 60 * 1000){ RVG_DATA = c.data; rvGoogleDone(); return; } }catch(e){}
+    var go = function(){ google.maps.importLibrary('places').then(function(lib){ var pl = new lib.Place({ id: id, requestedLanguage: lang }); return pl.fetchFields({ fields: ['rating', 'userRatingCount', 'reviews', 'googleMapsURI'] }).then(function(){
+        var revs = (pl.reviews || []).map(function(v){ var a = v.authorAttribution || {}; return { name: a.displayName || '', photo: a.photoURI || '', link: a.uri || '', stars: v.rating, when: v.relativePublishTimeDescription || '', time: v.publishTime ? new Date(v.publishTime).getTime() : 0, text: v.text || v.originalText || '', url: v.googleMapsURI || '' }; })
+          .filter(function(v){ return v.name; }).sort(function(a, b){ return b.time - a.time; });
+        RVG_DATA = { id: id, rating: pl.rating, count: pl.userRatingCount, url: pl.googleMapsURI || '', reviews: revs };
+        try{ sessionStorage.setItem(ck, JSON.stringify({ at: Date.now(), data: RVG_DATA })); }catch(e){}
+        rvGoogleDone(); }); }).catch(function(e){ RVG_BUSY = ''; if(window.console) console.warn('Reseñas de Google no disponibles:', e && e.message); }); };
+    if(window.google && google.maps && google.maps.importLibrary) return go();
+    window.__gmaxMapsReady = go; var sc = document.createElement('script'); sc.async = true; sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + RV_GKEY + '&v=weekly&loading=async&language=' + lang + '&callback=__gmaxMapsReady'; sc.onerror = function(){ RVG_BUSY = ''; }; document.head.appendChild(sc);
+  }
+  function rvGoogleDone(){ try{ applyReviews(RV_LAST); }catch(e){} try{ if(typeof applyAgency === 'function') applyAgency(GA_LAST, RV_LAST); }catch(e){} }
+  function rvGoogleFor(r){ return r && r.google && r.place_id && RVG_DATA && RVG_DATA.id === r.place_id ? RVG_DATA : null; }
   function applyReviews(r){
-    r = r && typeof r === 'object' ? r : {};
+    r = r && typeof r === 'object' ? r : {}; RV_LAST = r;
     var body = document.getElementById('rvBody'); if(!body) return; body.innerHTML = '';
-    var maps = rvGoogleUrl(r.maps_url) || RV_DEFAULT_MAPS, write = rvGoogleUrl(r.review_url) || maps;
-    var rating = Number(r.rating), count = parseInt(r.count, 10), hasScore = rating >= 1 && rating <= 5 && count > 0;
-    var sum = rvEl('div', 'rv-sum'), left = rvEl('div', 'rv-score'), g = rvEl('div', 'rv-g'); g.innerHTML = RV_G; left.appendChild(g);
+    var g = rvGoogleFor(r);
+    var maps = rvGoogleUrl(r.maps_url) || (g && rvGoogleUrl(g.url)) || RV_DEFAULT_MAPS, write = rvGoogleUrl(r.review_url) || maps;
+    var rating = Number(g && g.rating ? g.rating : r.rating), count = parseInt(g && g.count ? g.count : r.count, 10), hasScore = rating >= 1 && rating <= 5 && count > 0;
+    var sum = rvEl('div', 'rv-sum'), left = rvEl('div', 'rv-score'), gi = rvEl('div', 'rv-g'); gi.innerHTML = RV_G; left.appendChild(gi);
     if(hasScore){
       left.appendChild(rvEl('div', 'rv-num', rating.toFixed(1)));
       var info = rvEl('div'); info.appendChild(rvStars(rating)); var meta = rvEl('div', 'rv-meta'); meta.appendChild(rvEl('b', '', String(count))); meta.appendChild(document.createTextNode(' ')); meta.appendChild(rvEl('span', '', count === 1 ? 'reseña en Google' : 'reseñas en Google')); info.appendChild(meta); left.appendChild(info);
-    } else {
-      var inv = rvEl('div', 'rv-invite'); inv.appendChild(rvEl('span', '', '¿Ya eres cliente de GMAX?')); inv.appendChild(rvEl('small', '', 'Cuéntale a otras familias cómo te fue. Toma menos de un minuto.')); left.appendChild(inv);
-    }
+    } else { var inv = rvEl('div', 'rv-invite'); inv.appendChild(rvEl('span', '', '¿Ya eres cliente de GMAX?')); inv.appendChild(rvEl('small', '', 'Cuéntale a otras familias cómo te fue. Toma menos de un minuto.')); left.appendChild(inv); }
     sum.appendChild(left);
     var btns = rvEl('div', 'rv-btns'); btns.appendChild(rvBtn(write, 'main', RV_PEN, 'Escribe tu reseña')); btns.appendChild(rvBtn(maps, 'alt', RV_EXT, 'Ver todas en Google')); sum.appendChild(btns);
     body.appendChild(sum);
-    var items = (Array.isArray(r.items) ? r.items : []).filter(function(x){ return x && x.name && x.text && (window.GMAX_PAGE !== 'auto' || x.auto); }).slice(0, window.GMAX_PAGE === 'auto' ? 3 : 6);
-    if(items.length){
-      var list = rvEl('div', 'rv-list');
-      items.forEach(function(x){
-        var c = rvEl('article', 'rv-card'), who = rvEl('div', 'rv-who'), name = String(x.name).slice(0, 60);
-        who.appendChild(rvEl('div', 'rv-av', name.trim().charAt(0).toUpperCase())); var nm = rvEl('div'); var n1 = rvEl('div', 'rv-name', name); n1.setAttribute('data-i18n-skip', ''); nm.appendChild(n1);
-        if(x.date && /^\d{4}-\d{2}-\d{2}$/.test(x.date)){ var p = x.date.split('-'); nm.appendChild(rvEl('div', 'rv-date', p[1] + '/' + p[2] + '/' + p[0])); }
-        who.appendChild(nm); c.appendChild(who);
-        var st = Math.max(1, Math.min(5, parseInt(x.stars, 10) || 5)); c.appendChild(rvStars(st));
-        var t = rvEl('p', 'rv-text', String(x.text).slice(0, 900)); t.setAttribute('data-i18n-skip', ''); c.appendChild(t);
-        if(String(x.text).length > 230){ var mb = rvEl('button', 'rv-more', 'Leer más'); mb.type = 'button'; mb.onclick = function(){ var o = t.classList.toggle('open'); mb.textContent = o ? 'Leer menos' : 'Leer más'; }; c.appendChild(mb); }
-        var src = rvEl('div', 'rv-src'); src.innerHTML = RV_G; src.appendChild(document.createTextNode('Publicada en Google')); c.appendChild(src);
-        list.appendChild(c);
-      });
-      body.appendChild(list);
-    }
+    var items = g && g.reviews.length ? g.reviews : (Array.isArray(r.items) ? r.items : []).filter(function(x){ return x && x.name && x.text; }).slice(0, 12).map(function(x){ var p = /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date.split('-') : null; return { name: x.name, stars: x.stars, text: x.text, when: p ? p[1] + '/' + p[2] + '/' + p[0] : '' }; });
+    if(items.length) body.appendChild(rvCarousel(items.map(rvCard)));
     var fr = document.getElementById('gmaxMapFrame'), ms = rvMapSrc(r.map_src); if(fr && ms && fr.getAttribute('src') !== ms) fr.setAttribute('src', ms);
     var ml = document.getElementById('gmaxMapLink'); if(ml) ml.href = maps;
+    if(r.google && r.place_id && !g) rvGoogleLoad(String(r.place_id));
   }
 
   // ===== Datos de la agencia: WhatsApp, licencia, dirección, foto y video del encabezado =====
@@ -1321,13 +1364,13 @@
     var esc = function(e){ if(e.key === 'Escape') done(); };
     close.onclick = done; ov.onclick = function(e){ if(e.target === ov) done(); }; document.addEventListener('keydown', esc); close.focus();
   }
-  var GA_IMG_ORIG = null;
+  var GA_IMG_ORIG = null, GA_LAST = null;
   function applyAgency(a, r){
-    a = a && typeof a === 'object' ? a : {};
+    a = a && typeof a === 'object' ? a : {}; GA_LAST = a;
     var num = gaDigits(a.whatsapp) || '8324800217';
     document.querySelectorAll('[data-wa]').forEach(function(x){ var k = x.getAttribute('data-wa'); x.href = 'https://wa.me/1' + num + '?text=' + encodeURIComponent(GA_WA_MSG[k] || GA_WA_MSG.general); });
     document.querySelectorAll('[data-wa-num]').forEach(function(x){ x.textContent = gaFmt(num); });
-    var lic = String(a.license || '').trim().slice(0, 40);
+    var lic = String(a.license || '3336288').trim().slice(0, 40);
     var nl = document.getElementById('nosLicense'); if(nl){ nl.innerHTML = ''; if(lic){ nl.innerHTML = GA_SHIELD; nl.appendChild(document.createTextNode('Licencia de agencia en Texas (TDI) #' + lic)); nl.hidden = false; } else nl.hidden = true; }
     var fl = document.getElementById('ftLicense'); if(fl){ fl.textContent = lic ? 'Licencia de agencia TDI #' + lic : ''; fl.hidden = !lic; }
     var addr = String(a.address || '').trim().slice(0, 200), ca = document.getElementById('contactAddr'); if(ca) ca.textContent = addr ? addr + (/en persona|cita/i.test(addr) ? '' : '. Atención en persona y a distancia en todo Texas.') : 'Atención en persona con cita y a distancia en todo Texas.';
@@ -1335,8 +1378,8 @@
     var pb = document.getElementById('heroPlay'), pv = gaVideo(a.video_url); if(pb){ pb.hidden = !pv; pb.onclick = pv ? function(){ gaOpenVideo(pv); } : null; }
     var tr = document.getElementById('heroTrust');
     if(tr){
-      tr.innerHTML = ''; r = r && typeof r === 'object' ? r : {};
-      var rating = Number(r.rating), count = parseInt(r.count, 10);
+      tr.innerHTML = ''; r = r && typeof r === 'object' ? r : {}; var gg = rvGoogleFor(r);
+      var rating = Number(gg && gg.rating ? gg.rating : r.rating), count = parseInt(gg && gg.count ? gg.count : r.count, 10);
       if(rating >= 1 && rating <= 5 && count > 0){
         var st = rvEl('span', 'ht-stars', '★★★★★'.slice(0, Math.round(rating)) ); st.setAttribute('aria-hidden', 'true'); tr.appendChild(st);
         var t = rvEl('span'); t.appendChild(rvEl('b', '', rating.toFixed(1))); t.appendChild(document.createTextNode(' · ' + count + ' ')); t.appendChild(rvEl('span', '', count === 1 ? 'reseña en Google' : 'reseñas en Google')); tr.appendChild(t);
