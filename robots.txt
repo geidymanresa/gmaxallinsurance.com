@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cotizar-interno.html
+
+Sitemap: https://gmaxallinsurance.com/sitemap.xml
