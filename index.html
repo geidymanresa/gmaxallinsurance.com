@@ -524,13 +524,19 @@
   /* Preguntas frecuentes + datos de la agencia */
   .faq{padding:64px 0; background:var(--canvas,#F6F7FB);}
   .faq-head{max-width:720px; margin-bottom:26px;}
-  .faq-facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:30px;}
-  .faq-facts .ff{background:#fff; border:1px solid var(--line,#E7EAF2); border-radius:14px; padding:12px 14px;}
-  .faq-facts .ff span{display:block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--slate-light,#8B93A7);}
-  .faq-facts .ff b{display:block; margin-top:3px; color:var(--navy,#0B2D6E); font-size:14.5px; line-height:1.35;}
+  .why2-facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:30px;}
+  .why2-facts .wf{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line,#E7EAF2); border-radius:16px; padding:14px 16px;}
+  .why2-facts .wf i{display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; flex:none; border-radius:12px; background:#EAF0FA; color:var(--navy,#0B2D6E);}
+  .why2-facts .wf i svg{width:22px; height:22px;}
+  .why2-facts .wf span{display:block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--slate-light,#8B93A7);}
+  .why2-facts .wf b{display:block; margin-top:2px; color:var(--navy,#0B2D6E); font-size:15px; line-height:1.35;}
+  .faq-group h3{display:flex; align-items:center; gap:12px;}
+  .faq-ic{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:none; border-radius:12px; background:#FBF4E4; color:var(--navy,#0B2D6E);}
+  .faq-ic svg{width:24px; height:24px;}
+  @media (max-width:900px){ .why2-facts{grid-template-columns:1fr 1fr;} }
   .faq-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px;}
   .faq-group{background:#fff; border:1px solid var(--line,#E7EAF2); border-radius:18px; padding:18px 18px 8px;}
-  .faq-group h3{font-size:17px; color:var(--navy,#0B2D6E); margin:0 0 6px;}
+  .faq-group h3{font-size:17px; color:var(--navy,#0B2D6E); margin:0 0 10px;}
   .faq details{border-top:1px solid var(--line,#E7EAF2); padding:11px 0;}
   .faq summary{cursor:pointer; font-weight:600; color:var(--slate,#33415C); list-style:none; position:relative; padding-right:26px; line-height:1.4;}
   .faq summary::-webkit-details-marker{display:none;}
@@ -538,7 +544,16 @@
   .faq details[open] summary::after{content:'–';}
   .faq details p{margin:8px 0 2px; color:var(--slate,#33415C); font-size:15px; line-height:1.55;}
   .hours-line{text-align:center; margin:0 0 18px; color:var(--slate,#33415C);}
-  @media (max-width:640px){ .faq-grid{grid-template-columns:1fr;} .faq-facts{grid-template-columns:1fr 1fr; gap:10px;} .faq-facts .ff{padding:10px 12px;} }
+  @media (max-width:640px){ .faq-grid{grid-template-columns:1fr;} .why2-facts{grid-template-columns:1fr; gap:10px;} }
+  /* Reseñas en carrusel continuo */
+  .rv-marq{overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);}
+  .rv-mtrack{display:flex; gap:18px; width:max-content; align-items:stretch; padding:6px 0 16px; animation:rvScroll 60s linear infinite;}
+  .rv-marq:hover .rv-mtrack, .rv-marq.hold .rv-mtrack{animation-play-state:paused;}
+  .rv-marq .rv-card{flex:0 0 340px !important; width:340px; min-width:0; scroll-snap-align:none;}
+  .rv-marq.still{-webkit-mask-image:none; mask-image:none; overflow-x:auto;}
+  .rv-marq.still .rv-mtrack{animation:none; width:auto;}
+  @keyframes rvScroll{from{transform:translateX(0);} to{transform:translateX(calc(-50% - 9px));}}
+  @media (max-width:640px){ .rv-marq .rv-card{flex-basis:280px !important; width:280px;} }
   /* Sección de video */
   .gv{padding:64px 0; background:var(--white,#fff);}
   .gv h2{text-align:center; margin:0 auto 10px; max-width:760px;}
@@ -555,7 +570,7 @@
  "name": "GMAX All Insurance",
  "legalName": "Manresa Multiservices LLC",
  "url": "https://gmaxallinsurance.com/",
- "logo": "https://gmaxallinsurance.com/img/logo-gmax.png",
+ "logo": "https://gmaxallinsurance.com/logo-gmax.png",
  "image": "https://gmaxallinsurance.com/og-image.jpg",
  "description": "Agencia de seguros hispana en Houston, Texas: auto, casa, salud, vida y negocio. Te atendemos en español por teléfono, WhatsApp y en línea en todo Texas.",
  "slogan": "Todos los seguros que necesitas, en un solo lugar.",
@@ -714,7 +729,7 @@
 <header>
   <div class="wrap nav">
     <a href="#top" class="brand">
-      <img src="img/logo-gmax.webp" width="168" height="180" alt="GMAX All Insurance">
+      <img src="logo-gmax.webp" width="168" height="180" alt="GMAX All Insurance">
       <div class="brand-text">
         <div class="name">GMAX <span>All Insurance</span></div>
         <div class="tag">Aseguranza en Texas</div>
@@ -779,7 +794,7 @@
       <div class="hero-trust" id="heroTrust"></div>
     </div>
     <div class="hero-visual">
-      <img id="heroImg" src="img/houston-gmax.webp" width="1262" height="725" fetchpriority="high" alt="Houston skyline — GMAX All Insurance" style="width:100%; height:auto; border-radius:22px; box-shadow:0 24px 60px rgba(14,42,86,0.25); display:block;">
+      <img id="heroImg" src="houston-gmax.webp" width="1262" height="725" fetchpriority="high" alt="Houston skyline — GMAX All Insurance" style="width:100%; height:auto; border-radius:22px; box-shadow:0 24px 60px rgba(14,42,86,0.25); display:block;">
     <button type="button" class="hero-play" id="heroPlay" hidden><span class="pi"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span>Conoce a Geidy</span></button>
     </div>
   </div>
@@ -933,6 +948,14 @@
       <span class="why2-step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></i>Te explicamos</span><span class="why2-arrow" aria-hidden="true">→</span>
       <span class="why2-step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Te acompañamos</span>
     </div>
+    <div class="why2-facts" aria-label="Datos de GMAX All Insurance">
+      <div class="wf"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></i><div><span>Licencia de agencia</span><b>TDI #3336288</b></div></div>
+      <div class="wf"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i><div><span>Desde</span><b>2025</b></div></div>
+      <div class="wf"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i><div><span>Atención</span><b>Teléfono, WhatsApp y en línea</b></div></div>
+      <div class="wf"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></i><div><span>Zona</span><b>Todo Texas</b></div></div>
+      <div class="wf"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></i><div><span>Idioma</span><b>Español</b></div></div>
+      <div class="wf"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></i><div><span>Horario</span><b>Lun a vie 8 a.m. – 6 p.m. · Sáb 8 a.m. – 4 p.m.</b></div></div>
+    </div>
   </div>
 </section>
 
@@ -969,7 +992,7 @@
     <div class="team-grid">
 
       <div class="team-card" data-team-id="geidy">
-        <div class="photo"><img src="img/geidy-manresa.webp" width="600" height="800" loading="lazy" decoding="async" alt="Geidy Manresa, fundadora y CEO de GMAX All Insurance"></div>
+        <div class="photo"><img src="geidy-manresa.webp" width="600" height="800" loading="lazy" decoding="async" alt="Geidy Manresa, fundadora y CEO de GMAX All Insurance"></div>
         <div class="info">
           <h3>Geidy Manresa</h3>
           <div class="role">Fundadora y CEO</div>
@@ -981,7 +1004,7 @@
       </div>
 
       <div class="team-card" data-team-id="margelys">
-        <div class="photo"><img src="img/margelys-molerio.webp" width="600" height="800" loading="lazy" decoding="async" alt="Margelys Molerio, agente de seguros con licencia en Texas"></div>
+        <div class="photo"><img src="margelys-molerio.webp" width="600" height="800" loading="lazy" decoding="async" alt="Margelys Molerio, agente de seguros con licencia en Texas"></div>
         <div class="info">
           <h3>Margelys Molerio</h3>
           <div class="role">Directora Ejecutiva | Agente de Seguros con Licencia</div>
@@ -1000,17 +1023,9 @@
       <span class="kicker">Preguntas frecuentes</span>
       <h2>Respuestas claras sobre tus seguros en Texas</h2>
     </div>
-    <div class="faq-facts">
-      <div class="ff"><span>Licencia de agencia</span><b>TDI #3336288</b></div>
-      <div class="ff"><span>Desde</span><b>2025</b></div>
-      <div class="ff"><span>Atención</span><b>Teléfono, WhatsApp y en línea</b></div>
-      <div class="ff"><span>Zona</span><b>Todo Texas</b></div>
-      <div class="ff"><span>Idioma</span><b>Español</b></div>
-      <div class="ff"><span>Horario</span><b>Lun a vie 8 a.m. – 6 p.m. · Sáb 8 a.m. – 4 p.m.</b></div>
-    </div>
     <div class="faq-grid">
       <div class="faq-group">
-        <h3>Seguro de auto</h3>
+        <h3><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H8.3a2 2 0 0 0-1.6.8L4 10l-2 .5c-.6.2-1 .8-1 1.5v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg></span>Seguro de auto</h3>
         <details>
           <summary>¿Cuál es el seguro mínimo de auto en Texas?</summary>
           <p>La ley de Texas pide responsabilidad civil de por lo menos 30/60/25: hasta $30,000 por persona lesionada, $60,000 por accidente y $25,000 por daños a la propiedad de otros. Ese mínimo no paga los daños de tu propio carro.</p>
@@ -1025,7 +1040,7 @@
         </details>
       </div>
       <div class="faq-group">
-        <h3>Seguro de casa</h3>
+        <h3><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9"/></svg></span>Seguro de casa</h3>
         <details>
           <summary>¿El seguro de casa cubre inundaciones?</summary>
           <p>Normalmente no. La inundación se asegura con una póliza aparte, del programa federal o de una compañía privada. La del programa federal casi siempre empieza 30 días después de comprarla, así que conviene no esperar a la temporada de huracanes.</p>
@@ -1040,7 +1055,7 @@
         </details>
       </div>
       <div class="faq-group">
-        <h3>Seguro médico</h3>
+        <h3><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12H9l1-2 2 4 1-2h7.8"/></svg></span>Seguro médico</h3>
         <details>
           <summary>¿Cuándo me puedo inscribir en un plan del Mercado de Salud?</summary>
           <p>Una vez al año, en la inscripción abierta que empieza el 1 de noviembre. Fuera de esa fecha solo puedes inscribirte si tienes un cambio de vida, como mudarte, casarte, tener un bebé o perder tu seguro médico.</p>
@@ -1055,7 +1070,7 @@
         </details>
       </div>
       <div class="faq-group">
-        <h3>Seguro de vida</h3>
+        <h3><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 0 0-20 0z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg></span>Seguro de vida</h3>
         <details>
           <summary>¿Qué diferencia hay entre un seguro de vida a término y uno permanente?</summary>
           <p>El seguro a término te protege por un tiempo fijo, por ejemplo 20 o 30 años, y es el más económico. El permanente dura toda la vida y puede acumular un valor en efectivo, pero cuesta más.</p>
@@ -1070,7 +1085,7 @@
         </details>
       </div>
       <div class="faq-group">
-        <h3>Seguro para tu negocio</h3>
+        <h3><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>Seguro para tu negocio</h3>
         <details>
           <summary>¿Qué seguro necesita un negocio pequeño en Texas?</summary>
           <p>Casi todos empiezan con General Liability, que cubre daños o lesiones que tu negocio le cause a otros. Según tu trabajo, también puedes necesitar auto comercial, Workers Compensation, seguro de tu local o de tus herramientas.</p>
@@ -1085,7 +1100,7 @@
         </details>
       </div>
       <div class="faq-group">
-        <h3>Sobre GMAX</h3>
+        <h3><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>Sobre GMAX</h3>
         <details>
           <summary>¿Puedo tener todos mis seguros con ustedes?</summary>
           <p>Sí. Ese es nuestro trabajo: auto, casa, salud, vida y tu negocio con un solo equipo. Así no tienes que explicar tu caso a varias compañías.</p>
@@ -1143,7 +1158,7 @@
 <footer>
   <div class="wrap ft">
     <div class="ft-brand">
-      <a href="#top" class="brand"><img src="img/logo-gmax.webp" width="168" height="180" loading="lazy" decoding="async" alt="GMAX All Insurance"></a>
+      <a href="#top" class="brand"><img src="logo-gmax.webp" width="168" height="180" loading="lazy" decoding="async" alt="GMAX All Insurance"></a>
       <p>Aseguranza en Houston, Texas. Todos los seguros que necesitas, en un solo lugar.</p>
       <div class="social"><a href="https://www.facebook.com/share/1Gxgs6RKx6/?mibextid=wwXIfr" target="_blank" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.45h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg></a><a href="https://www.instagram.com/gmax.all.insurance?igsh=Ym16M2JybXFsaXBv" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a><a href="https://www.tiktok.com/@gmax.all.insurance?_r=1&_t=ZT-986K0HQ1Lws" target="_blank" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82a4.28 4.28 0 01-3.16-1.4v9.13a5.6 5.6 0 11-4.82-5.55v2.3a3.3 3.3 0 103.16 3.3V2h2.66a4.28 4.28 0 001.16 2.94 4.26 4.26 0 001.94 1.14v2.66a6.9 6.9 0 01-3.28-1.02V5.82z"/></svg></a><a href="https://youtube.com/@gmaxallinsurance?si=qgmlF61mhWZ_tisM" target="_blank" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.4 3.5 12 3.5 12 3.5s-7.4 0-9.4.6A3 3 0 00.5 6.2 31 31 0 000 12a31 31 0 00.5 5.8 3 3 0 002.1 2.1c2 .6 9.4.6 9.4.6s7.4 0 9.4-.6a3 3 0 002.1-2.1A31 31 0 0024 12a31 31 0 00-.5-5.8zM9.6 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg></a><a href="https://wa.me/18324800217" target="_blank" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 004.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C22 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.03.24-3.45-.72-2.9-1.15-4.77-4.1-4.92-4.29-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .55.01.18.01.42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.13.63-.08.17-.2.72-.84.92-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.21.55.33.07.12.07.7-.17 1.38z"/></svg></a></div>
     </div>
@@ -1588,20 +1603,19 @@
     src.innerHTML = RV_G; src.appendChild(document.createTextNode('Publicada en Google')); c.appendChild(src);
     return c;
   }
-  function rvCarousel(cards){
-    var wrap = rvEl('div', 'rv-car'), track = rvEl('div', 'rv-list'); track.setAttribute('tabindex', '0'); track.setAttribute('aria-label', 'Reseñas de clientes'); cards.forEach(function(c){ track.appendChild(c); }); wrap.appendChild(track);
+  function rvCarousel(items){
     if(RV_TIMER){ clearInterval(RV_TIMER); RV_TIMER = null; }
-    if(cards.length < 2) return wrap;
-    var step = function(d){ var card = track.querySelector('.rv-card'); var w = card ? card.getBoundingClientRect().width + 18 : track.clientWidth; var end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 6;
-      if(d > 0 && end) track.scrollTo({ left: 0, behavior: 'smooth' }); else if(d < 0 && track.scrollLeft < 6) track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' }); else track.scrollBy({ left: d * w, behavior: 'smooth' }); };
-    var pv = rvEl('button', 'rv-nav prev', '‹'), nx = rvEl('button', 'rv-nav next', '›'); pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'Reseña anterior'); nx.setAttribute('aria-label', 'Reseña siguiente');
-    pv.onclick = function(){ paused = Date.now() + 12000; step(-1); }; nx.onclick = function(){ paused = Date.now() + 12000; step(1); }; wrap.appendChild(pv); wrap.appendChild(nx);
-    var paused = 0, hover = false;
-    wrap.addEventListener('mouseenter', function(){ hover = true; }); wrap.addEventListener('mouseleave', function(){ hover = false; });
-    ['touchstart', 'pointerdown', 'focusin', 'wheel'].forEach(function(ev){ wrap.addEventListener(ev, function(){ paused = Date.now() + 12000; }, { passive: true }); });
+    var wrap = rvEl('div', 'rv-car rv-marq'), track = rvEl('div', 'rv-mtrack');
+    wrap.setAttribute('aria-label', 'Reseñas de clientes'); wrap.setAttribute('role', 'region');
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(function(){ var fits = track.scrollWidth <= track.clientWidth + 6; wrap.classList.toggle('fits', fits); if(!fits && !calm && !(/[?&]gmax_edit=1\b/.test(location.search))) RV_TIMER = setInterval(function(){ if(hover || Date.now() < paused || document.hidden || !document.body.contains(track)) return; var r = track.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) return; step(1); }, 6000); }, 60);
-    return wrap;
+    if(items.length < 2 || calm){ items.forEach(function(x){ track.appendChild(rvCard(x)); }); wrap.classList.add('still'); wrap.appendChild(track); return wrap; }
+    var base = []; while(base.length < 6) base = base.concat(items);
+    base.forEach(function(x){ track.appendChild(rvCard(x)); });
+    base.forEach(function(x){ var c = rvCard(x); c.classList.add('rv-dup'); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a, button').forEach(function(e){ e.setAttribute('tabindex', '-1'); }); track.appendChild(c); });
+    track.style.animationDuration = Math.max(30, base.length * 7) + 's';
+    var hold = function(){ wrap.classList.add('hold'); clearTimeout(wrap._t); wrap._t = setTimeout(function(){ wrap.classList.remove('hold'); }, 8000); };
+    ['touchstart', 'focusin'].forEach(function(ev){ wrap.addEventListener(ev, hold, { passive: true }); });
+    wrap.appendChild(track); return wrap;
   }
   function rvGoogleLoad(id){
     if(!id || RVG_BUSY === id) return; RVG_BUSY = id; var lang = document.documentElement.lang === 'en' ? 'en' : 'es', ck = 'gmax_rvg_' + lang + '_' + id;
@@ -1631,8 +1645,10 @@
     sum.appendChild(left);
     var btns = rvEl('div', 'rv-btns'); btns.appendChild(rvBtn(write, 'main', RV_PEN, 'Escribe tu reseña')); btns.appendChild(rvBtn(maps, 'alt', RV_EXT, 'Ver todas en Google')); sum.appendChild(btns);
     body.appendChild(sum);
-    var items = g && g.reviews.length ? g.reviews : (Array.isArray(r.items) ? r.items : []).filter(function(x){ return x && x.name && x.text; }).slice(0, 12).map(function(x){ var p = /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date.split('-') : null; return { name: x.name, stars: x.stars, text: x.text, when: p ? p[1] + '/' + p[2] + '/' + p[0] : '' }; });
-    if(items.length) body.appendChild(rvCarousel(items.map(rvCard)));
+    var manual = (Array.isArray(r.items) ? r.items : []).filter(function(x){ return x && x.name && x.text; }).slice(0, 30).map(function(x){ var p = /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date.split('-') : null; return { name: x.name, stars: x.stars, text: x.text, when: p ? p[1] + '/' + p[2] + '/' + p[0] : '' }; });
+    var seen = {}, items = [];
+    (g && g.reviews.length ? g.reviews : []).concat(manual).forEach(function(x){ var k = String(x.name || '').trim().toLowerCase() + '|' + String(x.text || '').trim().slice(0, 40).toLowerCase(); if(seen[k]) return; seen[k] = 1; items.push(x); });
+    if(items.length) body.appendChild(rvCarousel(items));
     var fr = document.getElementById('gmaxMapFrame'), ms = rvMapSrc(r.map_src); if(fr && ms && fr.getAttribute('src') !== ms) fr.setAttribute('src', ms);
     var ml = document.getElementById('gmaxMapLink'); if(ml) ml.href = maps;
     if(r.google && r.place_id && !g) rvGoogleLoad(String(r.place_id));
